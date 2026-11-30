@@ -1,0 +1,1 @@
+{"stage":6,"id":3,"title":"Заплановані публікації","sql":"SELECT a.title, w.full_name AS author, a.scheduled_at,\n       a.scheduled_at - CURRENT_TIMESTAMP AS time_left\nFROM articles a\nJOIN authors w ON w.id = a.author_id\nWHERE a.status = 'scheduled'\nORDER BY a.scheduled_at","fields":["title","author","scheduled_at","time_left"],"rows":[]}

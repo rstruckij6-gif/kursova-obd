@@ -1,4 +1,4 @@
-import { dateTime } from "../../shared/lib";
+import { assetPath, dateTime } from "../../shared/lib";
 
 export interface SecurityEvent { id: number; kind: string; ip: string; user_agent: string; details: string; created_at: string; by_staff?: boolean; actor?: string | null }
 const labels: Record<string, string> = {
@@ -45,5 +45,5 @@ export function EventList({ items }: { items: SecurityEvent[] }) {
 }
 export function Avatar({ name, avatarKey, large = false }: { name: string; avatarKey: string | null; large?: boolean }) {
   const initials = name.split(/\s+/).slice(0, 2).map((word) => word[0] ?? "").join("").toUpperCase();
-  return <span className={large ? "avatar large" : "avatar"} aria-hidden="true">{avatarKey ? <img src={`/media/${avatarKey}-256.webp`} alt="" /> : initials}</span>;
+  return <span className={large ? "avatar large" : "avatar"} aria-hidden="true">{avatarKey ? <img src={assetPath(`/media/${avatarKey}-256.webp`)} alt="" /> : initials}</span>;
 }

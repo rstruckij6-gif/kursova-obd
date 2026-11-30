@@ -6,4 +6,8 @@ apps/backend/src/generated/
 *.tsbuildinfo
 ~$*
 *.zip
+*.docx
+*.pdf
+*.pptx
 .claude/
+Модель бази даних/

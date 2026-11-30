@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useSession } from "../../entities/session";
-import { api, ApiError } from "../../shared/api";
+import { api, ApiError, demoAccounts } from "../../shared/api";
 import { openPage } from "../../shared/lib";
 import { Field, onSubmit, PageLink, useSubmit } from "../../shared/ui";
 import { AuthLayout, Back, Forward, Mark, PasswordInput, Steps } from "./layout";
@@ -71,6 +71,7 @@ export function AccountPage({ reason, stay = false, next }: { reason?: string; s
             {form.error && <p className="inline-error" role="alert">{form.error}</p>}
             <button className="auth-submit" disabled={form.busy}><span>{form.busy ? "Зачекайте" : coding ? "Підтвердити" : registering ? "Створити акаунт" : recovering ? (sent ? "Надіслати ще раз" : "Надіслати посилання") : "Увійти до акаунта"}</span><Forward /></button>
             {recovering ? <div className="auth-note"><b>Ваша приватність</b><p>Відповідь однакова для будь-якої пошти, тому ніхто не дізнається, чи є у вас акаунт.</p></div> : coding ? <p className="auth-switch"><button type="button" onClick={() => change("login")}>Повернутися до входу</button></p> : <p className="auth-switch">{registering ? "Уже є акаунт?" : "Ще немає акаунта?"} <button type="button" onClick={() => change(registering ? "login" : "register")}>{registering ? "Увійти" : "Створити акаунт"}</button></p>}
+            {import.meta.env.VITE_DEMO && mode === "login" && <details className="auth-note auth-demo" open><summary>Демоакаунти для перевірки</summary><p>Лише навчальні дані. Натисніть акаунт, щоб підставити пошту й пароль.</p><dl>{demoAccounts.map((account) => <div key={account.email}><dt>{account.label}</dt><dd><button type="button" onClick={() => setValues({ ...values, email: account.email, password: account.password })}>{account.email}<code>{account.password}</code></button></dd></div>)}</dl></details>}
           </form>
     </AuthLayout>
   );

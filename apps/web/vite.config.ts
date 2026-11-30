@@ -1,8 +1,12 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
+const demo = Boolean(process.env.VITE_DEMO);
+
 export default defineConfig({
   plugins: [react()],
+  base: demo ? process.env.DEMO_BASE ?? "/kursova-obd/" : "/",
+  publicDir: demo ? "demo" : false,
   server: {
     host: "127.0.0.1",
     port: 5174,

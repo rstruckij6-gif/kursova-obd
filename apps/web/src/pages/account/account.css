@@ -62,3 +62,11 @@ body:has(.auth) .topbar { display: none; }
   .auth-side { padding: 18px 12px 4px; }
 }
 .auth-link { font-weight: 600; color: var(--ink); }
+.auth-demo summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+.auth-demo p { margin: 8px 0 12px; }
+.auth-demo dl { display: grid; gap: 10px; margin: 0; }
+.auth-demo dt { font-size: 13px; color: var(--muted); }
+.auth-demo dd { margin: 2px 0 0; }
+.auth-demo dd button { display: grid; gap: 2px; padding: 0; border: 0; background: none; color: var(--ink); text-align: left; cursor: pointer; }
+.auth-demo dd button:hover { text-decoration: underline; text-underline-offset: 4px; }
+.auth-demo code { font-size: 13px; color: var(--muted); }

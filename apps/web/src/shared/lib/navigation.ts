@@ -14,6 +14,8 @@ const focusMain = () => document.getElementById("main")?.focus({ preventScroll: 
 const positions = new Map<string, number>();
 let restoring = 0;
 let restoreRun = 0;
+const root = import.meta.env.BASE_URL.replace(/\/$/, "");
+export const assetPath = (path: string) => root + path;
 const snapshot = () => window.location.pathname + window.location.search;
 export type PageParams = Record<string, string | number | undefined>;
 export const managedViews = ["overview", "articles", "editor", "calendar", "moderation", "taxonomy", "analytics", "labs", "users", "audit"];
@@ -26,7 +28,7 @@ export function pageHref(view: string, params: PageParams = {}) {
   const search = new URLSearchParams();
   for (const [key, value] of Object.entries(rest)) if (value !== undefined && value !== "") search.set(key, String(value));
   const result = search.toString();
-  return result ? `${path}?${result}` : path;
+  return root + (result ? `${path}?${result}` : path);
 }
 const notify = () => listeners.forEach((listener) => listener());
 export const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -93,7 +95,7 @@ export function replaceParams(view: string, params: PageParams) {
   notify();
 }
 export function useLocationParams() {
-  const [pathname = "/", search = ""] = useSyncExternalStore(subscribe, snapshot).split("?");
+  const [pathname = "/", search = ""] = useSyncExternalStore(subscribe, snapshot).slice(root.length).split("?");
   const params = new URLSearchParams(search);
   const parts = pathname.split("/").filter(Boolean);
   if (parts[0] === "manage") {

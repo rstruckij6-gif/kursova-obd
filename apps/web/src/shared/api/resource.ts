@@ -1,3 +1,4 @@
+import { demoRequest } from "./demo";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 
 export class ApiError extends Error {
@@ -50,6 +51,7 @@ function prepareSession() {
 }
 
 async function request<T>(path: string, options: RequestInit = {}, json = true): Promise<T> {
+  if (import.meta.env.VITE_DEMO) return demoRequest(path, options.method, typeof options.body === "string" ? options.body : undefined) as Promise<T>;
   let response: Response;
   try {
     await prepareSession();
