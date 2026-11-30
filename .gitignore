@@ -1,0 +1,9 @@
+node_modules/
+.local/
+.env
+apps/*/dist/
+apps/backend/src/generated/
+*.tsbuildinfo
+~$*
+*.zip
+.claude/

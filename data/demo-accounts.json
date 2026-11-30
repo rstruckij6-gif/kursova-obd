@@ -1,0 +1,7 @@
+[
+  {"email":"admin@kontur.test","password":"kontur-admin-2026","display_name":"Головний редактор","role":"admin"},
+  {"email":"author@kontur.test","password":"kontur-author-2026","display_name":"Олена Марчук","role":"author"},
+  {"email":"reader@kontur.test","password":"kontur-reader-2026","display_name":"Ігор Читач","role":"reader"},
+  {"email":"reader2@kontur.test","password":"kontur-reader-2026","display_name":"Марія Гнатюк","role":"reader"},
+  {"email":"reader3@kontur.test","password":"kontur-reader-2026","display_name":"Тарас Вовк","role":"reader"}
+]

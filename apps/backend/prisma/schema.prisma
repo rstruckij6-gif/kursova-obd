@@ -1,0 +1,192 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            Int           @id @default(autoincrement())
+  email         String        @unique @db.VarChar(100)
+  password_hash String        @db.VarChar(255)
+  display_name  String        @db.VarChar(80)
+  role          String        @default("reader") @db.VarChar(10)
+  is_blocked    Boolean       @default(false)
+  bio           String        @default("") @db.VarChar(300)
+  email_verified_at   DateTime? @db.Timestamptz(3)
+  avatar_key          String?   @db.VarChar(60)
+  totp_secret         String?   @db.VarChar(200)
+  totp_pending        String?   @db.VarChar(200)
+  totp_last_step      Int?
+  block_reason        String    @default("") @db.VarChar(300)
+  password_changed_at DateTime  @default(now()) @db.Timestamptz(3)
+  deletion_at         DateTime? @db.Timestamptz(3)
+  deleted_at          DateTime? @db.Timestamptz(3)
+  created_at    DateTime      @default(now()) @db.Timestamptz(3)
+  sessions      AuthSession[]
+  author        Author?
+  comments      Comment[]     @relation("commentUser")
+  moderated     Comment[]     @relation("commentModerator")
+  changes       ArticleStatusHistory[]
+
+  @@map("users")
+}
+
+model AuthSession {
+  token_hash String   @id @db.Char(64)
+  id         Int      @unique @default(autoincrement())
+  user_id    Int
+  expires_at DateTime @db.Timestamptz(3)
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  user_agent String   @default("") @db.VarChar(200)
+  ip           String   @default("") @db.VarChar(45)
+  last_seen_at DateTime @default(now()) @db.Timestamptz(3)
+  confirmed_at DateTime @default(now()) @db.Timestamptz(3)
+  user       User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id], map: "auth_sessions_user_idx")
+  @@map("auth_sessions")
+}
+
+model Author {
+  id        Int       @id @default(autoincrement())
+  user_id   Int?      @unique
+  full_name String    @db.VarChar(100)
+  slug      String    @unique @db.VarChar(120)
+  position  String    @db.VarChar(100)
+  bio       String    @default("")
+  is_active Boolean   @default(true)
+  user      User?     @relation(fields: [user_id], references: [id], onDelete: SetNull)
+  articles  Article[]
+
+  @@map("authors")
+}
+
+model Category {
+  id          Int       @id @default(autoincrement())
+  name        String    @unique @db.VarChar(60)
+  slug        String    @unique @db.VarChar(80)
+  description String    @default("") @db.VarChar(240)
+  hue         Int       @default(220) @db.SmallInt
+  articles    Article[]
+
+  @@map("categories")
+}
+
+model Tag {
+  id       Int          @id @default(autoincrement())
+  name     String       @unique @db.VarChar(40)
+  slug     String       @unique @db.VarChar(60)
+  articles ArticleTag[]
+
+  @@map("tags")
+}
+
+model Article {
+  id              Int          @id @default(autoincrement())
+  slug            String       @unique @db.VarChar(160)
+  title           String       @db.VarChar(160)
+  lead            String       @default("") @db.VarChar(400)
+  body            String       @default("")
+  author_id       Int
+  category_id     Int
+  status          String       @default("draft") @db.VarChar(10)
+  scheduled_at    DateTime?    @db.Timestamptz(3)
+  published_at    DateTime?    @db.Timestamptz(3)
+  is_featured     Boolean      @default(false)
+  cover_seed      Int          @default(1)
+  cover_id        Int?
+  cover           Media?       @relation(fields: [cover_id], references: [id], onDelete: SetNull)
+  search_vector   Unsupported("tsvector")? @default(dbgenerated())
+  views_count     Int          @default(0)
+  reading_minutes Int?         @default(dbgenerated())
+  version         Int          @default(1)
+  created_at      DateTime     @default(now()) @db.Timestamptz(3)
+  updated_at      DateTime     @default(now()) @db.Timestamptz(3)
+  author          Author       @relation(fields: [author_id], references: [id], onDelete: Restrict)
+  category        Category     @relation(fields: [category_id], references: [id], onDelete: Restrict)
+  tags            ArticleTag[]
+  comments        Comment[]
+  history         ArticleStatusHistory[]
+  views           ArticleView[]
+
+  @@index([author_id], map: "articles_author_idx")
+  @@index([category_id], map: "articles_category_idx")
+  @@map("articles")
+}
+
+model ArticleTag {
+  article_id Int
+  tag_id     Int
+  article    Article @relation(fields: [article_id], references: [id], onDelete: Cascade)
+  tag        Tag     @relation(fields: [tag_id], references: [id], onDelete: Cascade)
+
+  @@id([article_id, tag_id])
+  @@index([tag_id], map: "article_tags_tag_idx")
+  @@map("article_tags")
+}
+
+model Comment {
+  id           Int       @id @default(autoincrement())
+  article_id   Int
+  parent_id    Int?
+  user_id      Int
+  body         String    @db.VarChar(2000)
+  status       String    @default("pending") @db.VarChar(10)
+  moderated_by Int?
+  moderated_at DateTime? @db.Timestamptz(3)
+  created_at   DateTime  @default(now()) @db.Timestamptz(3)
+  article      Article   @relation(fields: [article_id], references: [id], onDelete: Cascade)
+  user         User      @relation("commentUser", fields: [user_id], references: [id], onDelete: Cascade)
+  moderator    User?     @relation("commentModerator", fields: [moderated_by], references: [id], onDelete: SetNull)
+  parent       Comment?  @relation("thread", fields: [parent_id, article_id], references: [id, article_id], onDelete: Cascade, map: "comments_parent_fk")
+  replies      Comment[] @relation("thread")
+
+  @@unique([id, article_id])
+  @@index([article_id, status, created_at], map: "comments_article_idx")
+  @@map("comments")
+}
+
+model ArticleStatusHistory {
+  id         Int      @id @default(autoincrement())
+  article_id Int
+  old_status String?  @db.VarChar(10)
+  new_status String   @db.VarChar(10)
+  changed_by Int?
+  changed_at DateTime @default(now()) @db.Timestamptz(3)
+  article    Article  @relation(fields: [article_id], references: [id], onDelete: Cascade)
+  user       User?    @relation(fields: [changed_by], references: [id], onDelete: SetNull)
+
+  @@index([article_id, changed_at], map: "article_status_history_article_idx")
+  @@map("article_status_history")
+}
+
+model ArticleView {
+  id           BigInt   @id @default(autoincrement())
+  article_id   Int
+  visitor_hash String   @db.Char(64)
+  viewed_on    DateTime @db.Date
+  article      Article  @relation(fields: [article_id], references: [id], onDelete: Cascade)
+
+  @@unique([article_id, visitor_hash, viewed_on])
+  @@map("article_views")
+}
+
+model Media {
+  id          Int       @id @default(autoincrement())
+  key         String    @unique @db.VarChar(80)
+  alt         String    @default("") @db.VarChar(200)
+  credit      String    @default("") @db.VarChar(120)
+  license     String    @default("") @db.VarChar(80)
+  source_url  String    @default("") @db.VarChar(300)
+  width       Int
+  height      Int
+  uploaded_by Int?
+  created_at  DateTime  @default(now()) @db.Timestamptz(3)
+  articles    Article[]
+
+  @@map("media")
+}

@@ -1,0 +1,35 @@
+{
+  "name": "kontur-media",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=24.11.0"
+  },
+  "scripts": {
+    "start": "node scripts/start.ts",
+    "dev": "node scripts/dev.ts",
+    "dev:web": "npm run dev -w @kontur/web",
+    "generate": "npm run generate -w @kontur/backend",
+    "build": "node scripts/build.ts",
+    "check": "npm run generate && tsc -p tsconfig.scripts.json && npm run check --workspaces",
+    "test": "npm run generate && npm run build -w @kontur/backend && node --test --test-concurrency=1 tests/*.test.ts",
+    "db:studio": "node scripts/studio.ts",
+    "db:backup": "node scripts/backup.ts",
+    "load": "node scripts/load.ts"
+  },
+  "dependencies": {
+    "pg": "8.16.3"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2",
+    "@types/node": "24.10.1",
+    "@types/pg": "8.23.1"
+  },
+  "optionalDependencies": {
+    "@embedded-postgres/windows-x64": "17.10.0-beta.17"
+  }
+}

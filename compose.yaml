@@ -1,0 +1,27 @@
+services:
+  database:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: kontur_media
+      POSTGRES_USER: kontur
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    volumes: [database:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kontur -d kontur_media"]
+      interval: 5s
+      retries: 12
+    restart: unless-stopped
+  app:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://kontur:${POSTGRES_PASSWORD:?}@database:5432/kontur_media
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?}
+      TRUST_PROXY: ${TRUST_PROXY:-0}
+    ports: ["127.0.0.1:3001:3001"]
+    volumes: [data:/data]
+    depends_on:
+      database: { condition: service_healthy }
+    restart: unless-stopped
+volumes:
+  database:
+  data:
